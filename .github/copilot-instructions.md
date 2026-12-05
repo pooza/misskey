@@ -65,6 +65,7 @@
 5. ユーザー影響のある変更 → `CHANGELOG.md` の `## Unreleased` 配下の該当サブセクション (`### General` / `### Client` / `### Server`) に `- <Feat|Enhance|Fix>: <概要>` を 1 行追記
    ⚠ **判定基準は「upstream へ PR を出すか」。フォーク内で閉じる変更では追記しない。** `CHANGELOG.md` は upstream 所有で追従のたびに `## Unreleased` が畳まれるため、フォークのエントリは衝突し upstream のリリースノートに紛れ込む。このフォークは既定で upstream へ送らない (`docs/CLAUDE.md`) ので、追記が要る場面は実質ほぼ無い。**`WidgetTagset` のような独自機能は例であって条件ではなく、upstream 由来のファイル・設定値を触ったことは追記の理由にならない。**
 6. `locales/` を編集した場合、`git diff --name-only daisskey -- 'locales/*.yml' | grep -v '^locales/ja-JP\.yml$'` が空であることを確認 (`locales/en-US.yml` だけが出ていて、その差分がフォーク独自キーに閉じている場合は OK)
+7. フォーク独自の改変を足す・変える・外した PR では、`README.md` の改変一覧も同じ PR で直す (何を変えたかと理由)。上流の不具合を直しただけのものは載せなくてよい
 
 ## Validation コマンド
 

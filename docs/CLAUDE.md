@@ -102,6 +102,9 @@ capsicum は汎用の Misskey / Mastodon クライアントであって、この
 
 ## フォーク改変カタログ
 
+⚠ ここは**コードの在りか**（追従で衝突したときの判断材料）。利用者向けの一覧と理由は [README.md](../README.md) が持つ。
+改変を足す・変える・外したら両方を直す。
+
 ### デフォルトタグ (`defaultTag`)
 
 このフォークの**中心概念**。サーバー共通のハッシュタグを 1 つ持ち、それを軸に投稿・
@@ -397,6 +400,7 @@ chubo2 の
 | --- | --- |
 | 未了の作業・課題 | GitHub Issue（`pooza/misskey`。インフラ面は `pooza/chubo2`） |
 | エージェントの禁止事項・出荷前チェック・作業手順 | [AGENTS.md](../AGENTS.md) と `.claude/skills/` |
+| 利用者・運用者に見える改変の一覧と、その理由 | [README.md](../README.md)（改変を足す・変える・外す PR で一緒に直す。[AGENTS.md](../AGENTS.md) の最低チェック 7） |
 | フォーク開発の知見（追従・独自改変・モロヘイヤ連携） | **この docs/CLAUDE.md** |
 | インフラの現況・手順・再発する罠 | [chubo2 docs/infra-misskey.md](https://github.com/pooza/chubo2/blob/main/docs/infra-misskey.md) |
 | 日付のある出来事の記録 | [chubo2 docs/infra-history.md](https://github.com/pooza/chubo2/blob/main/docs/infra-history.md) |
