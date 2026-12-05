@@ -119,7 +119,7 @@ defaultTag:
 
 | ファイル | 何をしているか |
 | --- | --- |
-| `core/NoteCreateService.ts` | `append` が真なら公開 / ホーム投稿の本文末尾にタグを追記 |
+| `core/NoteCreateService.ts` | `append` が真なら、**ローカルの**公開 / ホーム投稿の本文末尾にタグを追記。本文の無い投稿（純粋なリノート・ファイルだけ・投票だけ）には足さない（#462。判定は `misc/default-tag.ts` の `appendDefaultTag`） |
 | `server/api/endpoints/notes/local-timeline.ts` | ローカル TL の絞り込み |
 | `server/api/endpoints/notes/hybrid-timeline.ts` | ソーシャル TL の絞り込み |
 | `server/api/stream/channels/{local,hybrid}-timeline.ts` | 上記のストリーミング版 |

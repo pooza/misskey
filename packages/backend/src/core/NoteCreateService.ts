@@ -574,7 +574,8 @@ export class NoteCreateService implements OnApplicationShutdown {
 		}
 
 		// デフォルトハッシュタグを本文末尾に書き足す
-		if (this.config.defaultTag?.append && this.config.defaultTag.tag != null && ['public', 'home'].includes(data.visibility)) {
+		// ローカルの投稿に限る。リモートから届いた投稿に足すと、他サーバーの公開投稿がすべて「ローカル」扱いになる (pooza/misskey#462)
+		if (this.config.defaultTag?.append && this.config.defaultTag.tag != null && user.host == null && ['public', 'home'].includes(data.visibility)) {
 			data.text = appendDefaultTag(data.text ?? null, this.config.defaultTag.tag);
 		}
 
