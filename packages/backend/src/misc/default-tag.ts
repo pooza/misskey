@@ -9,10 +9,12 @@
 // 公開範囲・チャンネルの判定は呼び出し側で行う
 
 import { Brackets } from 'typeorm';
+import * as mfm from 'mfm-js';
 import type { MiNote } from '@/models/Note.js';
 import type { Packed } from '@/misc/json-schema.js';
 import { isQuote, isQuotePacked, isRenote, isRenotePacked } from '@/misc/is-renote.js';
 import { normalizeTag } from '@/misc/normalize-tag.js';
+import { extractHashtags } from '@/misc/extract-hashtags.js';
 
 function hasDefaultTag(tags: string[] | null | undefined, defaultTag: string): boolean {
 	const tag = normalizeTag(defaultTag);
@@ -48,4 +50,18 @@ export function defaultTagBrackets(defaultTag: string, includeLocalPureRenotes: 
 			qb.andWhere(':defaultTag <@ renote.tags');
 		}));
 	});
+}
+
+/**
+ * `defaultTag.append` のとき、本文の末尾にデフォルトタグを書き足す (公開範囲の判定は呼び出し側で行う)
+ *
+ * - 本文の無い投稿 (純粋なリノート・ファイルだけ・投票だけ) には足さない。
+ *   足すと純粋なリノートが引用に化け、ファイルや投票に本文が生える (pooza/misskey#462)
+ * - 付け足し済みかは、本文から抜き出したタグ (正規化後) で判定する。文字列の一致だと前方一致で誤認する
+ */
+export function appendDefaultTag(text: string | null, defaultTag: string): string | null {
+	if (text == null || text.trim() === '') return text;
+	const tag = normalizeTag(defaultTag);
+	if (extractHashtags(mfm.parse(text)).some(t => normalizeTag(t) === tag)) return text;
+	return `${text}\n\n#${defaultTag}`;
 }
