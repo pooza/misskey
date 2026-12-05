@@ -23,7 +23,7 @@ import type { IPoll } from '@/models/Poll.js';
 import { MiPoll } from '@/models/Poll.js';
 import { isDuplicateKeyValueError } from '@/misc/is-duplicate-key-value-error.js';
 import type { MiChannel } from '@/models/Channel.js';
-import { appendDefaultTag, matchesDefaultTag } from '@/misc/default-tag.js';
+import { matchesDefaultTag } from '@/misc/default-tag.js';
 import { normalizeTag } from '@/misc/normalize-tag.js';
 import { RelayService } from '@/core/RelayService.js';
 import { FederatedInstanceService } from '@/core/FederatedInstanceService.js';
@@ -571,12 +571,6 @@ export class NoteCreateService implements OnApplicationShutdown {
 			if (data.reply.localOnly && data.channel == null) {
 				data.localOnly = true;
 			}
-		}
-
-		// デフォルトハッシュタグを本文末尾に書き足す
-		// ローカルの投稿に限る。リモートから届いた投稿に足すと、他サーバーの公開投稿がすべて「ローカル」扱いになる (pooza/misskey#462)
-		if (this.config.defaultTag?.append && this.config.defaultTag.tag != null && user.host == null && ['public', 'home'].includes(data.visibility)) {
-			data.text = appendDefaultTag(data.text ?? null, this.config.defaultTag.tag);
 		}
 
 		if (data.text) {
