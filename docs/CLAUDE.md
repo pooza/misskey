@@ -111,23 +111,24 @@ capsicum は汎用の Misskey / Mastodon クライアントであって、この
 ```yaml
 # .config/example.yml
 defaultTag:
-  tag: null      # タグ名（`#` は含めない）。null なら機能ごと無効
-  append: true   # 公開 / ホーム投稿に自動で追記するか
+  tag: null   # タグ名（`#` は含めない）。null なら機能ごと無効
 ```
 
 `grep -rn defaultTag packages/backend/src` で全消費箇所を追える:
 
 | ファイル | 何をしているか |
 | --- | --- |
-| `core/NoteCreateService.ts` | `append` が真なら公開 / ホーム投稿の本文末尾にタグを追記 |
+| `core/NoteCreateService.ts` | デフォルトタグ付きの投稿を、リモートでもローカル TL のキャッシュに積む |
 | `server/api/endpoints/notes/local-timeline.ts` | ローカル TL の絞り込み |
 | `server/api/endpoints/notes/hybrid-timeline.ts` | ソーシャル TL の絞り込み |
 | `server/api/stream/channels/{local,hybrid}-timeline.ts` | 上記のストリーミング版 |
 | `core/SearchService.ts` | 検索対象の絞り込み |
 | `queue/processors/CleanRemoteNotesProcessorService.ts` | **タグ付き投稿を削除対象から除外** |
 
-⚠ `append` の条件は一度反転したことがある（`dcb8149d71`）。ここを触ったら
-「タグが実際に付く / 付かない」を確かめる。
+⚠ **タグを付けるのはモロヘイヤの `default_tag` ハンドラだけ。**以前は `defaultTag.append` で
+このフォークも本文に書き足せたが、本番は使っておらず（モロヘイヤが付ける）、純粋なリノートが引用に化ける・
+リモートの投稿にも足すなどの不具合を抱えていたので、機能ごと外した（#462）。
+モロヘイヤを併用しない前提の機能は、上流へ提案しない以上持つ理由が無い。
 
 ⚠ **デフォルトハッシュタグ TL は misskey-dev へ PR 済みで却下されている。upstream への
 再提案はしない**（[mastodon 側 docs/CLAUDE.md](https://github.com/pooza/mastodon/blob/bshockdon/docs/CLAUDE.md)

@@ -77,7 +77,6 @@ type Source = {
 	};
 	defaultTag: {
 		tag: string;
-		append: boolean;
 	};
 	sentryForBackend?: SentryBackendConfig;
 	sentryForFrontend?: {
@@ -174,7 +173,6 @@ export type Config = {
 	} | undefined;
 	defaultTag: {
 		tag: string;
-		append: boolean;
 	};
 	proxy: string | undefined;
 	proxySmtp: string | undefined;

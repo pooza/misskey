@@ -573,16 +573,6 @@ export class NoteCreateService implements OnApplicationShutdown {
 			}
 		}
 
-		// デフォルトハッシュタグを本文末尾に書き足す
-		if (this.config.defaultTag?.append && ['public', 'home'].includes(data.visibility)) {
-			if (this.config.defaultTag?.tag != null) {
-				const tag = `#${this.config.defaultTag?.tag}`;
-				if (!String(data.text).match(tag)) {
-					data.text = `${data.text}\n\n${tag}`;
-				}
-			}
-		}
-
 		if (data.text) {
 			if (data.text.length > DB_MAX_NOTE_TEXT_LENGTH) {
 				data.text = data.text.slice(0, DB_MAX_NOTE_TEXT_LENGTH);

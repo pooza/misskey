@@ -242,7 +242,7 @@ export class SearchService {
 				// ⚠ フォーク: defaultTag 運用での「ローカル」は
 				// 「デフォルトタグ付き (リモート含む)」または「自サーバーの投稿」(#338)。
 				// タグ側だけで絞ると、タグを付けずに投稿されたローカルノートがどの検索スコープ
-				// からも引けなくなる (defaultTag.append が false なら大量に該当する)。
+				// からも引けなくなる (タグはモロヘイヤが付けるので、モロヘイヤを通らない投稿は大量に該当する)。
 				const defaultTag = this.config.defaultTag?.tag;
 				if (defaultTag != null) {
 					query.andWhere(new Brackets(qb => {

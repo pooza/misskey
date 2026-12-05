@@ -290,7 +290,7 @@ describe('SearchService', () => {
 				const ctx = getCtx();
 				const config = ctx.app.get<Config>(DI.config);
 				const originalDefaultTag = config.defaultTag;
-				config.defaultTag = { tag: 'DelMulin', append: false };
+				config.defaultTag = { tag: 'DelMulin' };
 
 				try {
 					const me = await createUser(ctx, { username: 'me', usernameLower: 'me', host: null });
@@ -641,7 +641,7 @@ describe('SearchService', () => {
 			const baseConfig = loadConfig();
 			const meiliConfig: Config = {
 				...baseConfig,
-				defaultTag: { tag: 'DelMulin', append: false },
+				defaultTag: { tag: 'DelMulin' },
 				fulltextSearch: {
 					provider: 'meilisearch',
 				},

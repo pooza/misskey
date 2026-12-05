@@ -322,4 +322,3 @@ proxyBypassHosts:
 
 defaultTag:
   tag: null
-  append: true
