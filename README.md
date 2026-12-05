@@ -14,7 +14,9 @@ https://misskey.delmulin.com/
 - 検索の「ローカル」も同じ範囲です。そのため、検索の範囲に「全体」「サーバー指定」は出しません。
 - リモートの投稿の自動削除で、デフォルトハッシュタグの付いた投稿は消しません。
 
-上流に提案しましたが、採用されませんでした（[misskey-dev/misskey#13098](https://github.com/misskey-dev/misskey/pull/13098)）。
+**デフォルトハッシュタグを使うには、[モロヘイヤ](https://github.com/pooza/mulukhiya-toot-proxy)が必要です。** 投稿にタグを付けるのはモロヘイヤで、このフォークはタグの付いた投稿の扱いだけを受け持ちます。以前はこのフォークだけでも本文にタグを書き足せましたが、使っておらず不具合も抱えていたので外しました（[#462](https://github.com/pooza/misskey/issues/462)）。
+
+上流に提案しましたが、採用されませんでした（[misskey-dev/misskey#13098](https://github.com/misskey-dev/misskey/pull/13098)）。上流へ再び提案するつもりはないので、モロヘイヤなしで動く形にはしていません。
 
 ## 投稿
 
