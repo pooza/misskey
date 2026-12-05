@@ -142,6 +142,7 @@ MISSKEY_CONFIG_YML=test.yml node scripts/check_migrations_clean.js   # ⚠ こ�
 - ⚠ 「フォークの `+N` は追従後に付け直す」という #437 由来の書き方はもう使わない（`+0` で出す）
 - Codex のレビューは [/ginseng:codex-review](https://github.com/pooza/ginseng-style/blob/main/docs/skills.md) と docs/CLAUDE.md「Codex のレビュー」に従う
 - マージはユーザーの指示を待つ
+- 上流の変更でフォークの改変が不要になった・形が変わったときは、[README.md](../../../README.md) の改変一覧も同じ PR で直す（AGENTS.md の最低チェック 7）
 
 ## 6. デプロイ
 
