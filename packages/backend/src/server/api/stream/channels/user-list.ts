@@ -16,6 +16,10 @@ import type { JsonObject } from '@/misc/json-value.js';
 import Channel, { type ChannelRequest } from '../channel.js';
 import { REQUEST } from '@nestjs/core';
 
+// フォーク独自 (pooza/misskey#472): メンバー一覧の取得に失敗したときの再試行の間隔
+const LIST_USERS_RETRY_INITIAL_MS = 1000 * 5;
+const LIST_USERS_RETRY_MAX_MS = 1000 * 60 * 5;
+
 @Injectable({ scope: Scope.TRANSIENT })
 export class UserListChannel extends Channel {
 	public readonly chName = 'userList';
@@ -25,6 +29,9 @@ export class UserListChannel extends Channel {
 	private membershipsMap: Record<string, Pick<MiUserListMembership, 'withReplies'> | undefined> = {};
 	private listUsersFetchCount = 0;
 	private isListDeleted = false;
+	private isDisposed = false;
+	private listUsersRetryTimer: NodeJS.Timeout | null = null;
+	private listUsersRetryDelay = LIST_USERS_RETRY_INITIAL_MS;
 	private withFiles: boolean;
 	private withRenotes: boolean;
 
@@ -79,6 +86,7 @@ export class UserListChannel extends Channel {
 			// リストが削除されたら、以降のノートを配信しない
 			this.isListDeleted = true;
 			this.listUsersFetchCount++;
+			this.clearListUsersRetry();
 			this.membershipsMap = {};
 			return;
 		}
@@ -98,6 +106,8 @@ export class UserListChannel extends Channel {
 	@bindThis
 	private async updateListUsers() {
 		const fetchCount = ++this.listUsersFetchCount;
+		// 予定していた再試行は、この読み込みで置き換える
+		this.clearListUsersRetry();
 
 		let memberships: Pick<MiUserListMembership, 'userId' | 'withReplies'>[];
 		try {
@@ -108,12 +118,23 @@ export class UserListChannel extends Channel {
 				select: { userId: true, withReplies: true },
 			});
 		} catch {
-			// 取得に失敗した場合は何もしない
+			// フォーク独自 (pooza/misskey#472): 一時的な失敗で一覧が空や古いまま残らないよう、間を置いて取り直す。
+			// 上流はイベントを受けたときにしか読み直さないので、失敗するとそのまま止まる
+			if (fetchCount === this.listUsersFetchCount && !this.isListDeleted && !this.isDisposed) {
+				const delay = this.listUsersRetryDelay;
+				this.listUsersRetryDelay = Math.min(delay * 2, LIST_USERS_RETRY_MAX_MS);
+				this.listUsersRetryTimer = setTimeout(() => {
+					this.listUsersRetryTimer = null;
+					this.updateListUsers();
+				}, delay);
+			}
 			return;
 		}
 
 		// 読み込み中に次の読み込みが始まっていれば古い結果は使わない
 		if (fetchCount !== this.listUsersFetchCount) return;
+
+		this.listUsersRetryDelay = LIST_USERS_RETRY_INITIAL_MS;
 
 		const membershipsMap: Record<string, Pick<MiUserListMembership, 'withReplies'> | undefined> = {};
 		for (const membership of memberships) {
@@ -165,7 +186,18 @@ export class UserListChannel extends Channel {
 	}
 
 	@bindThis
+	private clearListUsersRetry() {
+		if (this.listUsersRetryTimer != null) {
+			clearTimeout(this.listUsersRetryTimer);
+			this.listUsersRetryTimer = null;
+		}
+	}
+
+	@bindThis
 	public dispose() {
+		this.isDisposed = true;
+		this.clearListUsersRetry();
+
 		// Unsubscribe events
 		this.subscriber.off(`userListStream:${this.listId}`, this.onListEvent);
 		this.subscriber.off('notesStream', this.onNote);
