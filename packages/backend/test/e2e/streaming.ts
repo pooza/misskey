@@ -154,7 +154,7 @@ describe('Streaming', () => {
 					});
 
 					ws.send(JSON.stringify({ type: 'subNote', body: { id: noteId } }));
-					ws.send(JSON.stringify({ type: 'connect', body: { channel: 'main', id: 'subNote-ack' } }));
+					ws.send(JSON.stringify({ type: 'connect', body: { channel: 'main', id: 'subNote-ack', pong: true } }));
 					await subscribed;
 
 					await trgr();
