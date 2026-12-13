@@ -6,7 +6,7 @@
 // フォーク独自 (pooza/misskey#472): リストのストリーミングで、メンバー一覧の取得に失敗したら間を置いて取り直す
 
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { mockDeep } from 'vitest-mock-extended';
+import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import type { UserListMembershipsRepository, UserListsRepository } from '@/models/_.js';
 import type { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import type { NoteStreamingHidingService } from '@/server/api/stream/NoteStreamingHidingService.js';
@@ -14,8 +14,8 @@ import type { ChannelRequest } from '@/server/api/stream/channel.js';
 import { UserListChannel } from '@/server/api/stream/channels/user-list.js';
 
 describe('UserListChannel のメンバー一覧の再取得', () => {
-	let lists: ReturnType<typeof mockDeep<UserListsRepository>>;
-	let memberships: ReturnType<typeof mockDeep<UserListMembershipsRepository>>;
+	let lists: DeepMockProxy<UserListsRepository>;
+	let memberships: DeepMockProxy<UserListMembershipsRepository>;
 	let channel: UserListChannel;
 
 	const membersOf = (c: UserListChannel) => (c as unknown as { membershipsMap: Record<string, unknown> }).membershipsMap;

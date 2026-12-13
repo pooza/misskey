@@ -76,9 +76,10 @@ git merge <新タグ>            # → "Merge tag '<版>' into merge/<版>"
 | 2026.10.1（#463） | upstream が MFM 描画を `frontend-shared/js/mfm-renderer.ts` へ、URL の分解を `frontend-shared/js/url.ts` へ移した。フォークの URL 短縮表示（MkMfm / MkUrl）は衝突として出る | 上流版を土台に載せ直す（docs/CLAUDE.md の改変カタログ「その他」） |
 | 2026.9.1（#449） | `CleanRemoteNotesProcessorService` の戻り値に upstream が `cursor` を足したが、フォーク独自の 57014 タイムアウト早期 return には無く、typecheck が落ちた | 早期 return でも保存済みカーソルを返す |
 | 2026.9.0（#437） | upstream が `scripts/check-spdx.mjs` / `check-shipping.mjs` を持ち込んだ。`check-shipping.mjs` は `daisskey` を知らない | `--base origin/daisskey` を付ける旨を shipping-misskey-change に注記 |
-
 | 2026.11.0 | 上流が `compile-config` を撤去し、この skill の check-migrations 手順がそのままでは動かなくなった | `MISSKEY_CONFIG_YML=test.yml` で設定を差し替える（§4） |
 | 2026.11.1（#471） | upstream がリスト登録の引き継ぎを `AccountMoveService.updateLists` から `UserListService.copyMemberships` へ移し、#468 で止めたプロキシアカウントのフォロー（`createFollowJob`）が移動先で復活した。`AccountMoveService` 側は衝突として見えるが、移動先は自動マージされる | 移動先もコメントアウトし、`UserFollowingService.follow` の入口でプロキシアカウントのフォローを止める関所を置いた（どこから呼ばれても効く） |
+| 2026.12.0 | upstream が #422 と同じ修正（followers 限定ノートの noteUpdated をリプライ先・メンション先へ届ける。MisskeyIO から cherry-pick）を入れ、`GlobalEventService.ts` / `Connection.ts` が衝突した | 上流版を採り、README の改変一覧から外した。上流はテストを足していないので、フォークの e2e（`streaming.ts` の subNote）は残す |
+| 2026.12.0 | 依存の更新（vitest 5.1.2 ほか）で、フォークのテストの `ReturnType<typeof mockDeep<Repository>>` が TS2590 になり backend typecheck が落ちた（衝突しない） | `DeepMockProxy<Repository>` に置き換える |
 | 2026.11.0 | 依存（`etiket`）が `node >=24` を要求し、Node 22 では `pnpm install` が `ERR_PNPM_UNSUPPORTED_ENGINE` で落ちた | 手元も `.node-version` の版で回す。⚠ Node 25 以降は corepack が同梱されないので `npm i -g corepack && corepack enable pnpm` |
 
 新しく踏んだらこの表に足す。
