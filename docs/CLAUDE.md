@@ -126,6 +126,7 @@ defaultTag:
 | `server/api/endpoints/notes/hybrid-timeline.ts` | ソーシャル TL の絞り込み |
 | `server/api/stream/channels/{local,hybrid}-timeline.ts` | 上記のストリーミング版 |
 | `core/SearchService.ts` | 検索対象の絞り込み |
+| `server/api/endpoints/notes/search-by-tag.ts` | タグのページの絞り込み（検索の「ローカル」と同じ範囲。#441） |
 | `queue/processors/CleanRemoteNotesProcessorService.ts` | **タグ付き投稿を削除対象から除外** |
 
 ⚠ **タグを付けるのはモロヘイヤの `default_tag` ハンドラだけ。**以前は `defaultTag.append` で
@@ -162,6 +163,7 @@ defaultTag:
 | `backend/src/core/MfmService.ts` の `toHtml` | Mastodon 互換のため段落を `<p>` で囲む（#403）。⚠ upstream の `test/unit/MfmService.ts` / `ApMfmService.ts` の 6 件はこれに追随しておらず、**既知の失敗**（BASELINE） |
 | `frontend/src/utility/get-note-menu.ts` | ノートメニューからモロヘイヤの status 画面を開く |
 | `backend/src/core/UserFollowingService.ts` の `follow` | **プロキシアカウントには誰もフォローさせない**（#344 / #468）。上流はリスト追加・アカウントの引っ越しでプロキシアカウントにリモートユーザーをフォローさせる。呼び出し元（`UserListService.addMember` / `copyMemberships`）でもコメントアウトしてあるが、2026.11.1 で処理が `AccountMoveService` から `UserListService` へ移って復活しかけたので、フォローの入口でも止めている。テストは `test/unit/UserFollowingService.proxy.ts` |
+| `backend/src/server/api/endpoints/{admin/,}invite/create.ts` + `frontend/src/pages/admin/invites.vue` / `index.vue` | 招待を 1 本ずつ・期限付きに限る（#470）。ロールの `inviteExpirationTime` が 0（上流では無期限）なら 1 週間を当てる。テストは `test/unit/server/api/endpoints/invite/create.ts` |
 | `frontend/src/ui/_common_/navbar.vue` ほか | インスタンス branding |
 | `frontend/src/pages/admin/custom-emojis-manager2.vue` | カスタム絵文字管理の独自版 |
 | `locales/{ja-JP,en-US}.yml` の `_tagset` 等 | フォーク独自の i18n キー（[AGENTS.md](../AGENTS.md) の locale 例外を参照） |

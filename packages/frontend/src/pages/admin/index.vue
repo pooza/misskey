@@ -41,6 +41,7 @@ import { instance } from '@/instance.js';
 import { lookup } from '@/utility/lookup.js';
 import * as os from '@/os.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
+import { getDefaultInviteExpiration } from '@/utility/invite-expiration.js';
 import { lookupUser, lookupUserByEmail, lookupFile } from '@/utility/admin-lookup.js';
 import { definePage, provideMetadataReceiver, provideReactiveMetadata } from '@/page.js';
 import { useRouter } from '@/router.js';
@@ -281,7 +282,9 @@ provideMetadataReceiver((metadataGetter) => {
 provideReactiveMetadata(INFO);
 
 function invite() {
-	misskeyApi('admin/invite/create').then(x => {
+	misskeyApi('admin/invite/create', {
+		expiresAt: getDefaultInviteExpiration().toISOString(),
+	}).then(x => {
 		os.alert({
 			type: 'info',
 			text: x[0].code,
