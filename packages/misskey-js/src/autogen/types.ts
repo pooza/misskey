@@ -9359,7 +9359,7 @@ export interface operations {
                 'application/json': {
                     /** @default 1 */
                     count?: number;
-                    expiresAt?: string | null;
+                    expiresAt: string;
                 };
             };
         };

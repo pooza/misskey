@@ -12,16 +12,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #label>{{ i18n.ts.createInviteCode }}</template>
 
 				<div class="_gaps_m">
-					<MkSwitch v-model="noExpirationDate">
-						<template #label>{{ i18n.ts.noExpirationDate }}</template>
-					</MkSwitch>
-					<MkInput v-if="!noExpirationDate" v-model="expiresAt" type="datetime-local">
+					<MkInput v-model="expiresAt" type="datetime-local">
 						<template #label>{{ i18n.ts.expirationDate }}</template>
 					</MkInput>
-					<MkInput v-model="createCount" type="number" :min="1">
-						<template #label>{{ i18n.ts.createCount }}</template>
-					</MkInput>
-					<MkButton primary rounded @click="createWithOptions">{{ i18n.ts.create }}</MkButton>
+					<MkButton primary rounded :disabled="expiresAt === ''" @click="createWithOptions">{{ i18n.ts.create }}</MkButton>
 				</div>
 			</MkFolder>
 
@@ -50,17 +44,17 @@ import * as Misskey from 'misskey-js';
 import { computed, markRaw, ref, useTemplateRef } from 'vue';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
-import { misskeyApi } from '@/utility/misskey-api.js';
 import MkButton from '@/components/MkButton.vue';
 import MkFolder from '@/components/MkFolder.vue';
 import MkSelect from '@/components/MkSelect.vue';
 import MkInput from '@/components/MkInput.vue';
-import MkSwitch from '@/components/MkSwitch.vue';
 import MkPagination from '@/components/MkPagination.vue';
 import MkInviteCode from '@/components/MkInviteCode.vue';
 import { definePage } from '@/page.js';
 import { useMkSelect } from '@/composables/use-mkselect.js';
 import { Paginator } from '@/utility/paginator.js';
+import { formatDateTimeString } from '@/utility/format-time-string.js';
+import { getDefaultInviteExpiration } from '@/utility/invite-expiration.js';
 
 const {
 	model: type,
@@ -96,17 +90,13 @@ const paginator = markRaw(new Paginator('admin/invite/list', {
 	offsetMode: true,
 }));
 
-const expiresAt = ref('');
-const noExpirationDate = ref(true);
-const createCount = ref(1);
+// ⚠ フォーク: 招待は 1 本ずつ・期限付きに限る (#470)
+const expiresAt = ref(formatDateTimeString(getDefaultInviteExpiration(), 'yyyy-MM-ddTHH:mm'));
 
 async function createWithOptions() {
-	const options = {
-		expiresAt: noExpirationDate.value ? null : expiresAt.value,
-		count: createCount.value,
-	};
-
-	const tickets = await misskeyApi('admin/invite/create', options);
+	const tickets = await os.apiWithDialog('admin/invite/create', {
+		expiresAt: new Date(expiresAt.value).toISOString(),
+	});
 	os.alert({
 		type: 'success',
 		title: i18n.ts.inviteCodeCreated,

@@ -42,6 +42,9 @@ export const paramDef = {
 	required: [],
 } as const;
 
+// ⚠ フォーク: ロールのポリシーが 0 (上流では無期限) のときに当てる有効期限。無期限の招待を作らせない (#470)
+const DEFAULT_EXPIRATION_MINUTES = 60 * 24 * 7;
+
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
@@ -70,7 +73,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				id: this.idService.gen(),
 				createdBy: me,
 				createdById: me.id,
-				expiresAt: policies.inviteExpirationTime ? new Date(Date.now() + (policies.inviteExpirationTime * 1000 * 60)) : null,
+				expiresAt: new Date(Date.now() + ((policies.inviteExpirationTime || DEFAULT_EXPIRATION_MINUTES) * 1000 * 60)),
 				code: generateInviteCode(),
 			});
 

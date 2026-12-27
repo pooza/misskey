@@ -26,6 +26,12 @@ export const meta = {
 			code: 'INVALID_DATE_TIME',
 			id: 'f1380b15-3760-4c6c-a1db-5c3aaf1cbd49',
 		},
+		// ⚠ フォーク: 過ぎた期限を拒む (#470)
+		expirationInPast: {
+			message: 'The expiration date must be in the future.',
+			code: 'EXPIRATION_IN_PAST',
+			id: '7d0f6d0c-5a0e-4c55-9a0b-0d8f6c1f4b70',
+		},
 	},
 
 	res: {
@@ -42,10 +48,11 @@ export const meta = {
 export const paramDef = {
 	type: 'object',
 	properties: {
-		count: { type: 'integer', minimum: 1, maximum: 100, default: 1 },
-		expiresAt: { type: 'string', nullable: true },
+		// ⚠ フォーク: 招待は 1 本ずつ・期限付きに限る (#470)。上流は 100 本まで・無期限も可
+		count: { type: 'integer', minimum: 1, maximum: 1, default: 1 },
+		expiresAt: { type: 'string' },
 	},
-	required: [],
+	required: ['expiresAt'],
 } as const;
 
 @Injectable()
@@ -59,8 +66,12 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private moderationLogService: ModerationLogService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
-			if (ps.expiresAt && isNaN(Date.parse(ps.expiresAt))) {
+			const expiresAt = new Date(ps.expiresAt);
+			if (isNaN(expiresAt.getTime())) {
 				throw new ApiError(meta.errors.invalidDateTime);
+			}
+			if (expiresAt.getTime() <= Date.now()) {
+				throw new ApiError(meta.errors.expirationInPast);
 			}
 
 			const ticketsPromises = [];
@@ -70,7 +81,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					id: this.idService.gen(),
 					createdBy: me,
 					createdById: me.id,
-					expiresAt: ps.expiresAt ? new Date(ps.expiresAt) : null,
+					expiresAt,
 					code: generateInviteCode(),
 				}));
 			}
