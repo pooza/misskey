@@ -18,6 +18,7 @@ import { QueryService } from '@/core/QueryService.js';
 import { IdService } from '@/core/IdService.js';
 import { LoggerService } from '@/core/LoggerService.js';
 import type { Index, Meilisearch } from 'meilisearch';
+import { localSearchScopeBrackets } from '@/misc/default-tag.js';
 import { normalizeTag } from '@/misc/normalize-tag.js';
 
 type K = string;
@@ -239,16 +240,10 @@ export class SearchService {
 
 		if (opts.host) {
 			if (opts.host === '.') {
-				// ⚠ フォーク: defaultTag 運用での「ローカル」は
-				// 「デフォルトタグ付き (リモート含む)」または「自サーバーの投稿」(#338)。
-				// タグ側だけで絞ると、タグを付けずに投稿されたローカルノートがどの検索スコープ
-				// からも引けなくなる (タグはモロヘイヤが付けるので、モロヘイヤを通らない投稿は大量に該当する)。
+				// ⚠ フォーク: defaultTag 運用での「ローカル」の定義は localSearchScopeBrackets を参照 (#338)
 				const defaultTag = this.config.defaultTag?.tag;
 				if (defaultTag != null) {
-					query.andWhere(new Brackets(qb => {
-						qb.where(':t <@ note.tags', { t: [normalizeTag(defaultTag)] })
-							.orWhere('note.userHost IS NULL');
-					}));
+					query.andWhere(localSearchScopeBrackets(defaultTag));
 				} else {
 					query.andWhere('note.userHost IS NULL');
 				}
