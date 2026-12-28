@@ -126,8 +126,10 @@ defaultTag:
 | `server/api/endpoints/notes/hybrid-timeline.ts` | ソーシャル TL の絞り込み |
 | `server/api/stream/channels/{local,hybrid}-timeline.ts` | 上記のストリーミング版 |
 | `core/SearchService.ts` | 検索対象の絞り込み |
-| `server/api/endpoints/notes/search-by-tag.ts` | タグのページの絞り込み（検索の「ローカル」と同じ範囲。#441） |
 | `queue/processors/CleanRemoteNotesProcessorService.ts` | **タグ付き投稿を削除対象から除外** |
+
+⚠ **タグのページ（`notes/search-by-tag`）は意図して絞っていない。**他サーバーの投稿も出すのが仕様。
+2026.12.1+3 で検索の「ローカル」に揃えたが、意図と違ったので +5 で戻した（#441）。検索ページとの差を不具合として直さない。
 
 ⚠ **タグを付けるのはモロヘイヤの `default_tag` ハンドラだけ。**以前は `defaultTag.append` で
 このフォークも本文に書き足せたが、本番は使っておらず（モロヘイヤが付ける）、純粋なリノートが引用に化ける・

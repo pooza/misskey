@@ -30,18 +30,6 @@ export function matchesDefaultTagPacked(note: Packed<'Note'>, defaultTag: string
 }
 
 /**
- * 検索での「ローカル」の定義 (#338 / #441)。「デフォルトタグ付き (リモート含む)」または「自サーバーの投稿」。
- * タグ側だけで絞ると、タグを付けずに投稿されたローカルノートがどの検索スコープからも引けなくなる
- * (タグはモロヘイヤが付けるので、モロヘイヤを通らない投稿は大量に該当する)。
- */
-export function localSearchScopeBrackets(defaultTag: string): Brackets {
-	return new Brackets(qb => {
-		qb.where(':defaultTag <@ note.tags', { defaultTag: [normalizeTag(defaultTag)] })
-			.orWhere('note.userHost IS NULL');
-	});
-}
-
-/**
  * `note.renote` を `renote` として JOIN 済みのクエリで使う
  * @param includeLocalPureRenotes false ならリノート先のタグによる判定を行わない (withRenotes: false 用)
  */

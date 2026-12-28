@@ -12,8 +12,6 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import { QueryService } from '@/core/QueryService.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { DI } from '@/di-symbols.js';
-import type { Config } from '@/config.js';
-import { localSearchScopeBrackets } from '@/misc/default-tag.js';
 
 export const meta = {
 	tags: ['notes', 'hashtags'],
@@ -86,9 +84,6 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
-		@Inject(DI.config)
-		private config: Config,
-
 		@Inject(DI.notesRepository)
 		private notesRepository: NotesRepository,
 
@@ -106,10 +101,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			this.queryService.generateVisibilityQuery(query, me);
 			if (me == null) this.queryService.generateUgcVisibilityQueryForVisitor(query);
 			this.queryService.generateBaseNoteFilteringQuery(query, me);
-
-			// ⚠ フォーク: defaultTag 運用では、検索ページと同じ「ローカル」の範囲に絞る (#441)
-			const defaultTag = this.config.defaultTag?.tag;
-			if (defaultTag != null) query.andWhere(localSearchScopeBrackets(defaultTag));
 
 			try {
 				if ('tag' in ps) {
